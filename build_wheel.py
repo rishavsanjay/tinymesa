@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-import argparse, pathlib, shutil, tempfile
+import argparse, pathlib, re, shutil, tempfile
 from distlib.wheel import Wheel
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--tag")
 parser.add_argument("--sha")
+parser.add_argument("--prerelease", default="")
 parser.add_argument("--platform", required=True)
 parser.add_argument("mesa_tag")
 
@@ -12,7 +13,10 @@ args, files = parser.parse_known_args()
 if args.tag: assert args.tag.startswith('v') and args.tag[1:].isdigit(), "expected tag of form 'vN'"
 else: assert args.sha, "expected one of --tag or --sha to be set"
 
-version = args.mesa_tag.split('-')[1] + (f".{args.tag[1:]}" if args.tag else f"+{args.sha}")
+if args.prerelease and not re.fullmatch(r"rc[1-9][0-9]*", args.prerelease):
+  parser.error("--prerelease must be an RC suffix such as rc1")
+
+version = args.mesa_tag.split('-')[1] + (f".{args.tag[1:]}{args.prerelease}" if args.tag else f"{args.prerelease}+{args.sha}")
 files = [pathlib.Path(f) for f in files]
 
 init = "\n".join(["import pathlib", "root = pathlib.Path(__file__).parent"] +

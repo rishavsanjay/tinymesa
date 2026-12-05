@@ -1,6 +1,7 @@
 From: Christopher Milan <chrismilan@ucla.edu>
 Date: Sat, 22 Nov 2025 17:30:21 +0000
 Subject: [PATCH] ir3: disable disk cache on mac
+Mesa-Version: <26.3
 
 MacOS does not support build_id_find_nhdr_for_addr.
 

@@ -80,7 +80,10 @@ jobs:
       fail-fast: false
       matrix:
         os: [ ubuntu-22.04, ubuntu-22.04-arm, macos-15, android ]
-        tag: [ mesa-25.2.7, mesa-26.2.5 ]
+        tag: [ mesa-25.2.7, mesa-26.3.1 ]
+        include:
+          - tag: mesa-26.3.1
+            prerelease: rc1
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -113,6 +116,8 @@ jobs:
           # can't go earlier than 2.32 because of __libc_single_threaded@GLIBC_2.32
           polyfill-glibc --target-glibc=2.32 ${{ github.workspace }}/mesa/build/src/tinymesa/libtinymesa*.so
       - name: Build wheel
+        env:
+          PRERELEASE: ${{ matrix.prerelease }}
         run: |
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             VERSION_ARG=(--tag "$GITHUB_REF_NAME")
@@ -120,7 +125,7 @@ jobs:
             VERSION_ARG=(--sha "${GITHUB_SHA::7}")
           fi
 
-          ./build_wheel.py "${VERSION_ARG[@]}" \
+          ./build_wheel.py "${VERSION_ARG[@]}" --prerelease "$PRERELEASE" \
             --platform ${{ matrix.os == 'android' && 'android_30_arm64_v8a' || matrix.os == 'ubuntu-22.04' && 'manylinux_2_32_x86_64' || matrix.os == 'ubuntu-22.04-arm' && 'manylinux_2_32_aarch64' || 'macosx_14_0_arm64' }} \
             ${{ matrix.tag }} ${{ github.workspace }}/mesa/build/src/tinymesa/libtinymesa*${{ runner.os == 'macOS' && '.dylib' || '.so' }}
       - name: Test loading with ctypes

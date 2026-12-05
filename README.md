@@ -81,7 +81,10 @@ from `nak` and `freedreno` (see release notes for a list). `libtinymesa_cpu.so` 
 all these symbols, but in addition, a subset of symbols from `gallium`
 (see release notes), and as a result depends on LLVM-20.
 
-Builds are automatically generated upon new releases of mesa (checked daily).
+CI builds the Mesa versions listed in the workflow. Tagged releases publish
+Mesa 26.3.1 as a TinyMesa release candidate (for example, `26.3.1.3rc1` for
+`v3`). Install it explicitly with `pip install tinymesa==26.3.1.3rc1` once
+published. Tinygrad still pins `tinymesa==25.2.7.2`.
 
 ### Android (Termux)
 
@@ -96,9 +99,9 @@ curl -fL "https://github.com/tinygrad/tinymesa/releases/download/android/libtiny
   -o "$PREFIX/lib/libtinymesa.so"
 ```
 
-For Mesa 26.2.5:
+For Mesa 26.3.1:
 
 ```sh
-curl -fL "https://github.com/tinygrad/tinymesa/releases/download/android/libtinymesa-mesa-26.2.5-android-arm64-v8a.so" \
+curl -fL "https://github.com/tinygrad/tinymesa/releases/download/android/libtinymesa-mesa-26.3.1-android-arm64-v8a.so" \
   -o "$PREFIX/lib/libtinymesa.so"
 ```
